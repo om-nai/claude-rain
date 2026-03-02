@@ -1,0 +1,68 @@
+<div class="d-flex flex-column min-vh-100">
+  <app-navbar *ngIf="authService.isLoggedIn()"></app-navbar>
+
+  <!-- Admin layout: dark navy sidebar + main -->
+  <div class="ds-admin-shell flex-grow-1" *ngIf="authService.isLoggedIn() && authService.isAdmin()">
+    <aside class="ds-admin-sidebar">
+      <nav class="ds-sidebar-nav">
+        <a routerLink="/admin/dashboard" routerLinkActive="active" class="ds-sidebar-item" title="Dashboard">
+          <span class="ds-sidebar-icon"><i class="bi bi-speedometer2"></i></span>
+          <span class="ds-sidebar-label">Dashboard</span>
+        </a>
+        <a routerLink="/admin/trains" routerLinkActive="active" class="ds-sidebar-item" title="Trains">
+          <span class="ds-sidebar-icon"><i class="bi bi-train-front"></i></span>
+          <span class="ds-sidebar-label">Trains</span>
+        </a>
+        <a routerLink="/admin/trains/new" routerLinkActive="active" class="ds-sidebar-item" title="Add Train">
+          <span class="ds-sidebar-icon"><i class="bi bi-plus-circle"></i></span>
+          <span class="ds-sidebar-label">Add Train</span>
+        </a>
+        <a routerLink="/admin/customers" routerLinkActive="active" class="ds-sidebar-item" title="Customers">
+          <span class="ds-sidebar-icon"><i class="bi bi-people"></i></span>
+          <span class="ds-sidebar-label">Customers</span>
+        </a>
+        <a routerLink="/admin/bookings" routerLinkActive="active" class="ds-sidebar-item" title="Bookings">
+          <span class="ds-sidebar-icon"><i class="bi bi-journal-text"></i></span>
+          <span class="ds-sidebar-label">Bookings</span>
+        </a>
+      </nav>
+    </aside>
+    <main class="ds-admin-main">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <!-- Customer layout: dark navy sidebar + main -->
+  <div class="ds-admin-shell flex-grow-1" *ngIf="authService.isLoggedIn() && authService.isCustomer()">
+    <aside class="ds-admin-sidebar">
+      <nav class="ds-sidebar-nav">
+        <a routerLink="/customer/dashboard" routerLinkActive="active" class="ds-sidebar-item" title="Dashboard">
+          <span class="ds-sidebar-icon"><i class="bi bi-house-fill"></i></span>
+          <span class="ds-sidebar-label">Dashboard</span>
+        </a>
+        <a routerLink="/customer/search-trains" routerLinkActive="active" class="ds-sidebar-item" title="Find Trains">
+          <span class="ds-sidebar-icon"><i class="bi bi-search"></i></span>
+          <span class="ds-sidebar-label">Find Trains</span>
+        </a>
+        <a routerLink="/customer/my-bookings" routerLinkActive="active" class="ds-sidebar-item" title="My Bookings">
+          <span class="ds-sidebar-icon"><i class="bi bi-ticket-perforated"></i></span>
+          <span class="ds-sidebar-label">My Bookings</span>
+        </a>
+        <a routerLink="/customer/profile" routerLinkActive="active" class="ds-sidebar-item" title="My Profile">
+          <span class="ds-sidebar-icon"><i class="bi bi-person-circle"></i></span>
+          <span class="ds-sidebar-label">My Profile</span>
+        </a>
+      </nav>
+    </aside>
+    <main class="ds-admin-main">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <!-- Unauthenticated layout (auth pages) -->
+  <main class="flex-grow-1" style="background: var(--page-bg, #F5F7FA);" *ngIf="!authService.isLoggedIn()">
+    <router-outlet></router-outlet>
+  </main>
+
+  <app-footer *ngIf="authService.isLoggedIn()"></app-footer>
+</div>

@@ -1,0 +1,153 @@
+<div class="container app-page-wrap py-4" style="max-width: 800px;">
+  <app-loader [loading]="loading"></app-loader>
+  <app-alert></app-alert>
+
+  <div *ngIf="step === 'form'">
+    <div class="ds-page-header mb-4">
+      <h3><i class="bi bi-ticket-perforated me-2"></i>Book Ticket</h3>
+      <button class="btn btn-outline-secondary btn-sm" (click)="goHome()">
+        <i class="bi bi-arrow-left me-1"></i>Back
+      </button>
+    </div>
+
+    <div class="card mb-4" *ngIf="train">
+      <div class="card-header card-header-primary">
+        <h5 class="mb-0"><i class="bi bi-train-front me-2"></i>{{ train.trainName }} ({{ train.trainNumber }})</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="train-route">
+              <span class="fw-bold">{{ train.originStation }}</span>
+              <i class="bi bi-arrow-right route-arrow mx-2"></i>
+              <span class="fw-bold">{{ train.destinationStation }}</span>
+            </div>
+            <div class="text-muted small mt-1">
+              <i class="bi bi-clock me-1"></i>{{ train.departureTime }} → {{ train.arrivalTime }}
+            </div>
+          </div>
+          <div class="col-md-3 text-center">
+            <div class="text-muted small">Fare per seat</div>
+            <div class="fw-bold text-success fs-5">₹{{ train.farePerSeat | number:'1.0-0' }}</div>
+          </div>
+          <div class="col-md-3 text-center">
+            <div class="text-muted small">Available Seats</div>
+            <div class="fw-bold text-primary fs-5">{{ train.availableSeats }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+        <h5 class="fw-bold mb-4" style="color: var(--text-heading);">Journey Details</h5>
+        <form [formGroup]="bookForm" (ngSubmit)="onReview()">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Travel Date</label>
+              <input type="date" class="form-control" formControlName="travelDate"
+                     [min]="today" [max]="maxDate"
+                     [ngClass]="{'is-invalid': f['travelDate'].touched && f['travelDate'].invalid}">
+              <div class="invalid-feedback">Please select a valid travel date (within 3 months).</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Number of Passengers (max 6)</label>
+              <input type="number" class="form-control" formControlName="numberOfPassengers" min="1" max="6"
+                     [ngClass]="{'is-invalid': f['numberOfPassengers'].touched && f['numberOfPassengers'].invalid}">
+              <div class="invalid-feedback">Enter between 1 and 6 passengers.</div>
+            </div>
+          </div>
+
+          <div class="alert alert-info mt-4 d-flex justify-content-between align-items-center" *ngIf="train">
+            <span><i class="bi bi-calculator me-2"></i>
+              {{ bookForm.value.numberOfPassengers }} x ₹{{ train.farePerSeat | number:'1.0-0' }}
+            </span>
+            <span class="fw-bold fs-5">Total: ₹{{ totalFare | number:'1.0-0' }}</span>
+          </div>
+
+          <div class="d-grid mt-3">
+            <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+              <i class="bi bi-arrow-right me-2"></i>Review Booking
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="step === 'confirm'">
+    <div class="card">
+      <div class="card-header card-header-primary">
+        <h5 class="mb-0"><i class="bi bi-clipboard-check me-2"></i>Confirm Your Booking</h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="table-responsive">
+          <table class="table table-bordered" style="border-color: var(--border);">
+            <tbody>
+              <tr><th style="background: #F9FAFB; width: 140px;">Train</th><td>{{ train?.trainName }} ({{ train?.trainNumber }})</td></tr>
+              <tr><th style="background: #F9FAFB;">Route</th><td>{{ train?.originStation }} → {{ train?.destinationStation }}</td></tr>
+              <tr><th style="background: #F9FAFB;">Departure</th><td>{{ train?.departureTime }}</td></tr>
+              <tr><th style="background: #F9FAFB;">Travel Date</th><td>{{ bookForm.value.travelDate }}</td></tr>
+              <tr><th style="background: #F9FAFB;">Passengers</th><td>{{ bookForm.value.numberOfPassengers }}</td></tr>
+              <tr><th style="background: #F9FAFB;">Fare per Seat</th><td>₹{{ train?.farePerSeat | number:'1.0-0' }}</td></tr>
+              <tr><th style="background: #DCFCE7;">Total Fare</th><td class="fw-bold fs-5 text-success">₹{{ totalFare | number:'1.0-0' }}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="alert alert-warning">
+          <i class="bi bi-info-circle me-2"></i>
+          Cancellation is allowed up to 24 hours before travel date.
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary flex-fill" (click)="goBack()">
+            <i class="bi bi-arrow-left me-2"></i>Edit
+          </button>
+          <button class="btn btn-success flex-fill btn-lg fw-semibold" (click)="onConfirm()" [disabled]="loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            <i *ngIf="!loading" class="bi bi-check-circle me-2"></i>
+            {{ loading ? 'Booking...' : 'Confirm & Book' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="step === 'success' && confirmedBooking">
+    <div class="card text-center py-4">
+      <div class="card-body">
+        <div class="text-success display-1 mb-3"><i class="bi bi-check-circle-fill"></i></div>
+        <h3 class="fw-bold text-success">Booking Confirmed!</h3>
+        <p class="text-muted">Your ticket has been booked successfully.</p>
+
+        <div class="card mx-auto mt-3 text-start" style="max-width: 500px; background: #F9FAFB; border: 1px solid var(--border);">
+          <div class="card-body">
+            <h6 class="fw-bold border-bottom pb-2 mb-3" style="border-color: var(--border) !important;">Booking Summary</h6>
+            <div class="row g-2">
+              <div class="col-6 text-muted">Booking ID</div>
+              <div class="col-6 fw-bold">#{{ confirmedBooking.bookingId }}</div>
+              <div class="col-6 text-muted">Train</div>
+              <div class="col-6">{{ confirmedBooking.trainName }}</div>
+              <div class="col-6 text-muted">Route</div>
+              <div class="col-6">{{ confirmedBooking.originStation }} → {{ confirmedBooking.destinationStation }}</div>
+              <div class="col-6 text-muted">Date</div>
+              <div class="col-6">{{ confirmedBooking.travelDate }}</div>
+              <div class="col-6 text-muted">Seats</div>
+              <div class="col-6 text-primary fw-bold">{{ confirmedBooking.allocatedSeats }}</div>
+              <div class="col-6 text-muted">Total Fare</div>
+              <div class="col-6 text-success fw-bold">₹{{ confirmedBooking.totalFare | number:'1.0-0' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 justify-content-center mt-4">
+          <button class="btn btn-outline-primary" (click)="goHome()">
+            <i class="bi bi-house me-2"></i>Dashboard
+          </button>
+          <button class="btn btn-primary" (click)="goBookings()">
+            <i class="bi bi-journal-text me-2"></i>My Bookings
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

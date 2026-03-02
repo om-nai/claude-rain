@@ -1,0 +1,84 @@
+<div class="container-fluid app-page-wrap">
+  <app-loader [loading]="loading"></app-loader>
+  <app-alert></app-alert>
+
+  <div class="ds-page-header mb-4">
+    <h3><i class="bi bi-people me-2"></i>Customer Management</h3>
+    <span class="badge rounded-pill px-3 py-2"
+      style="background: var(--primary-light); color: var(--primary); font-size: 14px;">{{ customers.length }}
+      Total</span>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body py-3">
+      <div class="input-group" style="max-width: 400px;">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" class="form-control" placeholder="Search by name, email, or phone..."
+          [(ngModel)]="searchTerm" (input)="applySearch()">
+        <button class="btn btn-outline-secondary" *ngIf="searchTerm" (click)="searchTerm=''; applySearch()">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Customer</th>
+              <th>Contact</th>
+              <th>Address</th>
+              <th>Role</th>
+              <th>Joined</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of filtered; let i = index">
+              <td class="text-muted small">{{ i + 1 }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                    style="width: 36px; height: 36px; font-size: 0.85rem; flex-shrink: 0; background: var(--primary-light); color: var(--primary);">
+                    {{ c.customerName.charAt(0).toUpperCase() }}
+                  </div>
+                  <div>
+                    <div class="fw-semibold">{{ c.customerName }}</div>
+                    <div class="text-muted small">ID: {{ c.customerId }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="small"><i class="bi bi-envelope me-1 text-muted"></i>{{ c.email }}</div>
+                <div class="small text-muted"><i class="bi bi-phone me-1"></i>{{ c.phoneNumber }}</div>
+              </td>
+              <td class="small text-muted">{{ c.address }}</td>
+              <td>
+                <span class="badge rounded-pill" [ngClass]="c.role === 'ADMIN' ? 'badge-pending' : ''"
+                  [style.background]="c.role === 'CUSTOMER' ? 'var(--primary-light)' : ''"
+                  [style.color]="c.role === 'CUSTOMER' ? 'var(--primary)' : ''">
+                  {{ c.role }}
+                </span>
+              </td>
+              <td class="small text-muted">{{ c.createdAt | date:'dd MMM yyyy' }}</td>
+            </tr>
+            <tr *ngIf="filtered.length === 0">
+              <td colspan="6" class="text-center py-4">
+                <div class="ds-empty-state py-0">
+                  <i class="bi bi-people ds-empty-icon"></i>
+                  <h5>No customers found</h5>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer text-muted small">
+      Showing {{ filtered.length }} of {{ customers.length }} customers
+    </div>
+  </div>
+</div>

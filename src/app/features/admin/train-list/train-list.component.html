@@ -1,0 +1,197 @@
+<div class="container-fluid app-page-wrap">
+  <app-loader [loading]="loading"></app-loader>
+  <app-alert></app-alert>
+
+  <!-- Minimal header bar: Add button left, search right -->
+  <div class="ds-page-header train-list-header mb-4">
+    <div class="train-list-header-left">
+      <a routerLink="/admin/trains/new" class="btn btn-accent fw-semibold">
+        <i class="bi bi-plus-circle me-2"></i>Add New Train
+      </a>
+    </div>
+    <div class="train-list-header-right">
+      <div class="input-group train-search-input">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Search by name, number, or route..."
+          [(ngModel)]="searchTerm"
+          (input)="onSearch()"
+        >
+        <button
+          class="btn btn-outline-secondary"
+          *ngIf="searchTerm"
+          (click)="searchTerm=''; applySearch()">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card-based train list with hover expansion -->
+  <div class="train-list-cards">
+    <div
+      class="train-admin-card"
+      *ngFor="let train of filtered; let i = index"
+    >
+      <div class="train-admin-card-main">
+        <div class="train-main-left">
+          <div class="train-name">{{ train.trainName }}</div>
+          <div class="train-number">#{{ train.trainNumber }}</div>
+        </div>
+        <div class="train-main-right">
+          <div class="train-status-wrap">
+            <span
+              class="badge rounded-pill"
+              [ngClass]="train.isActive ? 'badge-confirmed' : 'badge-cancelled'">
+              {{ train.isActive ? 'Active' : 'Inactive' }}
+            </span>
+            <label class="status-toggle ms-2">
+              <input
+                type="checkbox"
+                [checked]="train.isActive"
+                (change)="onStatusToggle(train, $event)"
+              >
+              <span
+                class="status-toggle-track"
+                [class.active]="train.isActive"
+              ></span>
+            </label>
+          </div>
+          <div class="train-actions">
+            <button
+              class="btn btn-outline-primary btn-sm"
+              title="Edit"
+              (click)="editTrain(train)">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button
+              class="btn btn-outline-danger btn-sm"
+              title="Delete"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteModal"
+              (click)="openDeleteModal(train)">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hover-expanded details -->
+      <div class="train-admin-card-extra">
+        <div class="train-extra-row">
+          <span class="extra-label">Type</span>
+          <span class="extra-value">
+            <span
+              class="badge rounded-pill"
+              [ngClass]="train.trainType === 'EXPRESS' ? 'badge-pending' : ''"
+              [style.background]="train.trainType === 'LOCAL' ? 'var(--primary-light)' : ''"
+              [style.color]="train.trainType === 'LOCAL' ? 'var(--primary)' : ''">
+              {{ train.trainType }}
+            </span>
+          </span>
+        </div>
+
+        <div class="train-extra-row">
+          <span class="extra-label">Route</span>
+          <span class="extra-value">
+            <span class="fw-semibold">{{ train.originStation }}</span>
+            <i class="bi bi-arrow-right mx-2 text-muted"></i>
+            <span class="fw-semibold">{{ train.destinationStation }}</span>
+          </span>
+        </div>
+
+        <div class="train-extra-row">
+          <span class="extra-label">Schedule</span>
+          <span class="extra-value">
+            <span class="me-3">
+              <i class="bi bi-box-arrow-up-right me-1 text-success"></i>{{ train.departureTime }}
+            </span>
+            <span class="me-3">
+              <i class="bi bi-box-arrow-in-down-right me-1 text-danger"></i>{{ train.arrivalTime }}
+            </span>
+            <span class="text-muted small">
+              {{ getDuration(train.travelDurationMinutes) }}
+            </span>
+          </span>
+        </div>
+
+        <div class="train-extra-row">
+          <span class="extra-label">Classes</span>
+          <span class="extra-value">
+            <div class="train-classes-grid">
+              <div class="train-class-badge">
+                <span class="class-name">1AC</span>
+                <span class="class-seats">
+                  {{ train.seats1AC ?? 0 }} seats
+                </span>
+              </div>
+              <div class="train-class-badge">
+                <span class="class-name">2AC</span>
+                <span class="class-seats">
+                  {{ train.seats2AC ?? 0 }} seats
+                </span>
+              </div>
+              <div class="train-class-badge">
+                <span class="class-name">3AC</span>
+                <span class="class-seats">
+                  {{ train.seats3AC ?? 0 }} seats
+                </span>
+              </div>
+              <div class="train-class-badge">
+                <span class="class-name">Sleeper</span>
+                <span class="class-seats">
+                  {{ train.seatsSleeper ?? 0 }} seats
+                </span>
+              </div>
+              <div class="train-class-badge">
+                <span class="class-name">General</span>
+                <span class="class-seats">
+                  {{ train.seatsGeneral ?? 0 }} seats
+                </span>
+              </div>
+            </div>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="filtered.length === 0" class="card mt-3">
+      <div class="card-body text-center py-4">
+        <div class="ds-empty-state py-0">
+          <i class="bi bi-train-front ds-empty-icon"></i>
+          <h5>No trains found</h5>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Delete Train</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" *ngIf="trainToDelete">
+        <p>Are you sure you want to delete this train?</p>
+        <div class="alert alert-warning">
+          <strong>{{ trainToDelete.trainName }}</strong> ({{ trainToDelete.trainNumber }})<br>
+          {{ trainToDelete.originStation }} → {{ trainToDelete.destinationStation }}
+        </div>
+        <p class="text-muted small">All associated bookings will be cancelled automatically.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-danger" data-bs-dismiss="modal" (click)="confirmDelete()" [disabled]="deleting">
+          <span *ngIf="deleting" class="spinner-border spinner-border-sm me-1"></span>
+          <i *ngIf="!deleting" class="bi bi-trash me-1"></i>
+          {{ deleting ? 'Deleting...' : 'Delete Train' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

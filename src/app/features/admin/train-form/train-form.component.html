@@ -1,0 +1,194 @@
+<div class="container-fluid app-page-wrap py-4" style="max-width: 900px;">
+  <app-loader [loading]="loading"></app-loader>
+  <app-alert></app-alert>
+
+  <!-- Centered back button, no page title -->
+  <div class="text-center mb-4">
+    <button class="btn btn-outline-secondary btn-sm px-4" (click)="goBack()">
+      <i class="bi bi-arrow-left me-1"></i>Back to Trains
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-header card-header-primary">
+      <h5 class="mb-0"><i class="bi bi-train-front me-2"></i>Train Details</h5>
+    </div>
+    <div class="card-body p-4">
+      <form [formGroup]="trainForm" (ngSubmit)="onSubmit()">
+
+        <h6 class="fw-bold border-bottom pb-2 mb-3" style="color: var(--primary); border-color: var(--border) !important;">
+          <i class="bi bi-info-circle me-2"></i>Basic Information
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label">Train Number *</label>
+            <input type="text" class="form-control" formControlName="trainNumber"
+                   placeholder="e.g. TN001" [readonly]="isEditMode"
+                   [ngClass]="{'is-invalid': f['trainNumber'].touched && f['trainNumber'].invalid}">
+            <div class="invalid-feedback">Train number is required.</div>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">Train Name *</label>
+            <input type="text" class="form-control" formControlName="trainName"
+                   placeholder="e.g. Rajdhani Express"
+                   [ngClass]="{'is-invalid': f['trainName'].touched && f['trainName'].invalid}">
+            <div class="invalid-feedback">Train name is required.</div>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Train Type *</label>
+            <select class="form-select" formControlName="trainType">
+              <option value="EXPRESS">EXPRESS</option>
+              <option value="LOCAL">LOCAL</option>
+            </select>
+          </div>
+        </div>
+
+        <h6 class="fw-bold border-bottom pb-2 mb-3" style="color: var(--primary); border-color: var(--border) !important;">
+          <i class="bi bi-geo-alt me-2"></i>Route Information
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label">Origin Station *</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-geo-alt-fill text-success"></i></span>
+              <input type="text" class="form-control" formControlName="originStation"
+                     placeholder="e.g. Mumbai"
+                     [ngClass]="{'is-invalid': f['originStation'].touched && f['originStation'].invalid}">
+              <div class="invalid-feedback">Origin station is required.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Destination Station *</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-geo-alt-fill text-danger"></i></span>
+              <input type="text" class="form-control" formControlName="destinationStation"
+                     placeholder="e.g. Delhi"
+                     [ngClass]="{'is-invalid': f['destinationStation'].touched && f['destinationStation'].invalid}">
+              <div class="invalid-feedback">Destination station is required.</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Intermediate Stops</label>
+            <input type="text" class="form-control" formControlName="intermediateStops"
+                   placeholder="e.g. Surat, Vadodara">
+          </div>
+        </div>
+
+        <h6 class="fw-bold border-bottom pb-2 mb-3" style="color: var(--primary); border-color: var(--border) !important;">
+          <i class="bi bi-clock me-2"></i>Schedule
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label">Departure Time *</label>
+            <input type="time" class="form-control" formControlName="departureTime"
+                   [ngClass]="{'is-invalid': f['departureTime'].touched && f['departureTime'].invalid}">
+            <div class="invalid-feedback">Departure time is required.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Arrival Time *</label>
+            <input type="time" class="form-control" formControlName="arrivalTime"
+                   [ngClass]="{'is-invalid': f['arrivalTime'].touched && f['arrivalTime'].invalid}">
+            <div class="invalid-feedback">Arrival time is required.</div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Duration (minutes) *</label>
+            <div class="input-group">
+              <input type="number" class="form-control" formControlName="travelDurationMinutes"
+                     min="1"
+                     [ngClass]="{'is-invalid': f['travelDurationMinutes'].touched && f['travelDurationMinutes'].invalid}">
+              <span class="input-group-text">min</span>
+              <div class="invalid-feedback">Duration is required.</div>
+            </div>
+          </div>
+        </div>
+
+        <h6 class="fw-bold border-bottom pb-2 mb-3" style="color: var(--primary); border-color: var(--border) !important;">
+          <i class="bi bi-currency-rupee me-2"></i>Seats & Fare
+        </h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Total Seats *</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-people"></i></span>
+              <input type="number" class="form-control" formControlName="totalSeats" min="1"
+                     [ngClass]="{'is-invalid': f['totalSeats'].touched && f['totalSeats'].invalid}">
+              <div class="invalid-feedback">Total seats must be at least 1.</div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Fare Per Seat (₹) *</label>
+            <div class="input-group">
+              <span class="input-group-text">₹</span>
+              <input type="number" class="form-control" formControlName="farePerSeat" min="1"
+                     [ngClass]="{'is-invalid': f['farePerSeat'].touched && f['farePerSeat'].invalid}">
+              <div class="invalid-feedback">Fare must be at least ₹1.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label">1AC (First Class AC)</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="seats1AC"
+              min="0"
+              placeholder="Available seats for 1AC">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">2AC (Second Class AC)</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="seats2AC"
+              min="0"
+              placeholder="Available seats for 2AC">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">3AC (Third Class AC)</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="seats3AC"
+              min="0"
+              placeholder="Available seats for 3AC">
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Sleeper (SL)</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="seatsSleeper"
+              min="0"
+              placeholder="Available seats for Sleeper">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">General (GN)</label>
+            <input
+              type="number"
+              class="form-control"
+              formControlName="seatsGeneral"
+              min="0"
+              placeholder="Available seats for General">
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 pt-2 border-top" style="border-color: var(--border) !important;">
+          <button type="button" class="btn btn-outline-secondary px-4" (click)="goBack()">
+            <i class="bi bi-x-circle me-2"></i>Cancel
+          </button>
+          <button type="submit" class="btn btn-success px-5 fw-semibold" [disabled]="submitting">
+            <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2"></span>
+            <i *ngIf="!submitting" class="bi me-2" [ngClass]="isEditMode ? 'bi-check-circle' : 'bi-plus-circle'"></i>
+            {{ submitting ? 'Saving...' : (isEditMode ? 'Update Train' : 'Register Train') }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,139 @@
+<div class="container-fluid app-page-wrap">
+  <app-loader [loading]="loading"></app-loader>
+  <app-alert></app-alert>
+
+  <div class="ds-page-header mb-4">
+    <h3><i class="bi bi-journal-text me-2"></i>My Bookings</h3>
+    <div class="d-flex gap-2">
+      <span class="badge badge-confirmed">{{ confirmedCount }} Confirmed</span>
+      <span class="badge badge-cancelled">{{ cancelledCount }} Cancelled</span>
+    </div>
+  </div>
+
+  <ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+      <a class="nav-link" [class.active]="filterStatus === 'ALL'" (click)="onFilterChange('ALL')" style="cursor:pointer">
+        All <span class="badge bg-secondary ms-1 rounded-pill">{{ bookings.length }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" [class.active]="filterStatus === 'CONFIRMED'" (click)="onFilterChange('CONFIRMED')" style="cursor:pointer">
+        Confirmed <span class="badge badge-confirmed ms-1">{{ confirmedCount }}</span>
+      </a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link" [class.active]="filterStatus === 'CANCELLED'" (click)="onFilterChange('CANCELLED')" style="cursor:pointer">
+        Cancelled <span class="badge badge-cancelled ms-1">{{ cancelledCount }}</span>
+      </a>
+    </li>
+  </ul>
+
+  <div *ngIf="filtered.length === 0 && !loading" class="card">
+    <div class="ds-empty-state">
+      <i class="bi bi-ticket-perforated ds-empty-icon"></i>
+      <h5>No bookings found</h5>
+      <p>Your booking history will appear here.</p>
+      <a routerLink="/customer/search-trains" class="btn btn-primary">
+        <i class="bi bi-search me-2"></i>Find Trains
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12" *ngFor="let booking of filtered">
+      <div class="ticket-card card p-0" [class.cancelled]="booking.status === 'CANCELLED'"
+           [class.confirmed]="booking.status === 'CONFIRMED'">
+        <div class="card-body p-0">
+          <div class="row g-0">
+            <div class="col-md-7 p-4">
+              <div class="d-flex align-items-start justify-content-between">
+                <div>
+                  <h5 class="fw-bold mb-0 text-primary">{{ booking.trainName }}
+                    <small class="text-muted fw-normal fs-6">&nbsp;#{{ booking.trainNumber }}</small>
+                  </h5>
+                  <div class="train-route mt-2">
+                    <span class="fw-semibold">{{ booking.originStation }}</span>
+                    <i class="bi bi-arrow-right route-arrow mx-2"></i>
+                    <span class="fw-semibold">{{ booking.destinationStation }}</span>
+                  </div>
+                  <div class="mt-2 text-muted small">
+                    <i class="bi bi-calendar3 me-1"></i>Travel Date: <strong>{{ booking.travelDate }}</strong>
+                    &nbsp;&nbsp;
+                    <i class="bi bi-people me-1"></i>{{ booking.numberOfPassengers }} Passenger(s)
+                  </div>
+                  <div class="mt-1 text-muted small">
+                    <i class="bi bi-seat me-1"></i>Seats: <strong class="text-primary">{{ booking.allocatedSeats }}</strong>
+                  </div>
+                  <div class="mt-1 text-muted small">
+                    <i class="bi bi-clock-history me-1"></i>Booked on: {{ booking.bookingDateTime | date:'dd MMM yyyy, h:mm a' }}
+                  </div>
+                </div>
+                <span class="badge rounded-pill px-3 py-2" [ngClass]="getStatusClass(booking.status)">
+                  {{ booking.status }}
+                </span>
+              </div>
+            </div>
+
+            <div class="col-md-5 p-4 border-start d-flex flex-column align-items-center justify-content-center text-center" style="border-color: var(--border-light) !important;">
+              <div class="text-muted small">Total Fare</div>
+              <div class="text-success fw-bold" style="font-size: 1.75rem;">
+                ₹{{ booking.totalFare | number:'1.0-0' }}
+              </div>
+              <div class="text-muted small mb-3">Booking #{{ booking.bookingId }}</div>
+
+              <button *ngIf="canCancel(booking)"
+                      class="btn btn-outline-danger btn-sm"
+                      data-bs-toggle="modal" data-bs-target="#cancelModal"
+                      (click)="openCancelModal(booking)">
+                <i class="bi bi-x-circle me-1"></i>Cancel Booking
+              </button>
+
+              <div *ngIf="booking.status === 'CANCELLED' && booking.cancellationDateTime"
+                   class="text-muted small">
+                <i class="bi bi-x-circle-fill text-danger me-1"></i>
+                Cancelled: {{ booking.cancellationDateTime | date:'dd MMM yyyy' }}
+              </div>
+
+              <div *ngIf="booking.status === 'CONFIRMED' && !canCancel(booking)"
+                   class="small" style="color: var(--warning);">
+                <i class="bi bi-exclamation-triangle me-1"></i>Within 24h — cannot cancel
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cancel Confirmation Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Cancel Booking</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" *ngIf="bookingToCancel">
+        <p>Are you sure you want to cancel this booking?</p>
+        <div class="alert alert-warning">
+          <strong>{{ bookingToCancel.trainName }}</strong><br>
+          {{ bookingToCancel.originStation }} → {{ bookingToCancel.destinationStation }}<br>
+          Travel Date: {{ bookingToCancel.travelDate }}<br>
+          Passengers: {{ bookingToCancel.numberOfPassengers }}<br>
+          Total: ₹{{ bookingToCancel.totalFare | number:'1.0-0' }}
+        </div>
+        <p class="text-muted small"><i class="bi bi-info-circle me-1"></i>This action cannot be undone. Seats will be released.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Booking</button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal"
+                (click)="confirmCancel()" [disabled]="cancellingId !== null">
+          <span *ngIf="cancellingId" class="spinner-border spinner-border-sm me-1"></span>
+          <i *ngIf="!cancellingId" class="bi bi-x-circle me-1"></i>
+          {{ cancellingId ? 'Cancelling...' : 'Yes, Cancel' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
